@@ -2792,6 +2792,24 @@ class SwaggerSpec extends VeoSpringSpec {
         }
     }
 
+    def "RiskDefinitionChange is well-documented"() {
+        expect:
+        with(getSchema('RiskDefinitionChange')) {
+            it.properties.keySet() ==~ ['changeType']
+            it.properties.changeType == [type: 'string', maxLength: 255, minLength: 0]
+        }
+    }
+
+    def "ImpactLinks is well-documented"() {
+        expect:
+        with(getSchema('ImpactLinks')) {
+            it.keySet() ==~ ['allOf']
+            it.allOf == [
+                [$ref: '#/components/schemas/RiskDefinitionChange']
+            ]
+        }
+    }
+
     def getSchema(String name) {
         def schemas = parsedApiDocs.components.schemas
         schemas[name].tap {
