@@ -22,6 +22,8 @@ import org.springframework.security.test.context.support.WithUserDetails
 
 import org.veo.core.VeoMvcSpec
 import org.veo.core.entity.Element
+import org.veo.core.entity.ElementType
+import org.veo.core.entity.TaskConfiguration
 import org.veo.core.entity.TranslatedText
 import org.veo.core.entity.condition.ConstantExpression
 import org.veo.core.entity.inspection.Severity
@@ -53,6 +55,7 @@ class InspectionFindingMvcITSpec extends VeoMvcSpec {
                 severity = Severity.WARNING
                 condition = new ConstantExpression(true)
                 description = TranslatedText.of { 'fix it' }
+                elementType = ElementType.PROCESS
             })
             domainDataRepository.save(domain).idAsString
         }
@@ -156,6 +159,69 @@ class InspectionFindingMvcITSpec extends VeoMvcSpec {
 
         then:
         findingCount() == 0
+    }
+
+    @WithUserDetails("content-creator")
+    def "responsible person is updated along with element"() {
+        given:
+        put("/content-creation/domains/$domainId/task-configuration", [
+            inspectionTaskTemplates: [
+                'always-warn': [
+                    summary: [en: "fix real quick"],
+                    responsibilityLink: "process_responsiblePerson",
+                ]
+            ]
+        ], 204)
+        def processId = createProcess()
+        def findings = executeInTransaction {
+            inspectionFindingDataRepository.findAll().tap {
+                it*.domain*.idAsString
+                it*.element*.idAsString
+                it*.responsible*.idAsString
+            }
+        }
+
+        expect:
+        findings.size() == 1
+        with(findings.first()) {
+            it.domain.idAsString == domainId
+            it.element.idAsString == processId
+            it.taskSummary.get(EN) == 'fix real quick'
+            it.responsible == null
+        }
+
+        when: "assigning a responsible person to the process and re-fetching findings"
+        def personId = parseJson(post("/domains/$domainId/persons", [
+            name: 'my person',
+            owner: [targetUri: "/units/$unitId"],
+            subType: 'PER_Person',
+            status: 'NEW'
+        ])).resourceId
+        get("/domains/$domainId/processes/$processId").with{
+            def body = parseJson(it)
+            body.links = [
+                process_responsiblePerson: [
+                    [target: [targetUri: "/persons/$personId"]]
+                ]
+            ]
+            put(body._self, body, ['If-Match': getETag(it)])
+        }
+        findings = executeInTransaction {
+            inspectionFindingDataRepository.findAll().tap {
+                it*.domain*.idAsString
+                it*.element*.idAsString
+                it*.responsible*.idAsString
+            }
+        }
+
+        then:
+        findings.size() == 1
+        with(findings.first()) {
+            it.domain.idAsString == domainId
+            it.element.idAsString == processId
+            it.taskSummary.get(EN) == 'fix real quick'
+            it.responsible.name == 'my person'
+        }
     }
 
     private String createProcess() {
