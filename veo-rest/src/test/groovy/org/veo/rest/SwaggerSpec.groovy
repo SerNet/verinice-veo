@@ -2828,6 +2828,22 @@ class SwaggerSpec extends VeoSpringSpec {
         }
     }
 
+    def "EqualsExpression is well-documented"() {
+        expect:
+        with(getSchema('EqualsExpression')) {
+            it.keySet() ==~ ['allOf']
+            it.allOf == [
+                [$ref: '#/components/schemas/VeoExpression'],
+                [type: 'object',
+                    properties: [
+                        left: [$ref: '#/components/schemas/VeoExpression'],
+                        right: [$ref: '#/components/schemas/VeoExpression']
+                    ]
+                ]
+            ]
+        }
+    }
+
     def getSchema(String name) {
         def schemas = parsedApiDocs.components.schemas
         schemas[name].tap {
