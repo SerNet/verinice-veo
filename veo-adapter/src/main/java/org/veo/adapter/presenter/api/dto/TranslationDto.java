@@ -25,7 +25,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Value;
 
 @Value
-@Schema(description = "Translations for an entity type in a specific language")
+@Schema(
+    description = "Translations for an entity type in a specific language",
+    additionalPropertiesSchema = String.class)
 public class TranslationDto {
 
   private Map<String, String> translations;

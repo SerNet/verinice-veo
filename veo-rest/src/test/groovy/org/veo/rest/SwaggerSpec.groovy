@@ -341,6 +341,8 @@ class SwaggerSpec extends VeoSpringSpec {
         then:
         with(translationSchema) {
             it.description == 'Translations for an entity type in a specific language'
+            it.type == 'object'
+            it.additionalProperties == [type: 'string']
         }
     }
 
