@@ -28,6 +28,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
@@ -37,6 +38,67 @@ import org.veo.core.entity.Constraints;
 import org.veo.core.entity.TranslationProvider;
 import org.veo.core.entity.risk.CategoryRef;
 
+import io.swagger.v3.oas.annotations.media.DiscriminatorMapping;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(
+    discriminatorProperty = "changeType",
+    discriminatorMapping = {
+      @DiscriminatorMapping(
+          value = "CategoryListAdd",
+          schema = RiskDefinitionChange.CategoryListAdd.class),
+      @DiscriminatorMapping(
+          value = "CategoryListRemove",
+          schema = RiskDefinitionChange.CategoryListRemove.class),
+      @DiscriminatorMapping(value = "ColorDiff", schema = RiskDefinitionChange.ColorDiff.class),
+      @DiscriminatorMapping(value = "ImpactLinks", schema = RiskDefinitionChange.ImpactLinks.class),
+      @DiscriminatorMapping(
+          value = "ImpactListResize",
+          schema = RiskDefinitionChange.ImpactListResize.class),
+      @DiscriminatorMapping(
+          value = "ImplementationStateListResize",
+          schema = RiskDefinitionChange.ImplementationStateListResize.class),
+      @DiscriminatorMapping(
+          value = "NewRiskDefinition",
+          schema = RiskDefinitionChange.NewRiskDefinition.class),
+      @DiscriminatorMapping(
+          value = "ProbabilityListResize",
+          schema = RiskDefinitionChange.ProbabilityListResize.class),
+      @DiscriminatorMapping(
+          value = "RiskMatrixAdd",
+          schema = RiskDefinitionChange.RiskMatrixAdd.class),
+      @DiscriminatorMapping(
+          value = "RiskMatrixDiff",
+          schema = RiskDefinitionChange.RiskMatrixDiff.class),
+      @DiscriminatorMapping(
+          value = "RiskMatrixRemove",
+          schema = RiskDefinitionChange.RiskMatrixRemove.class),
+      @DiscriminatorMapping(
+          value = "RiskMatrixResize",
+          schema = RiskDefinitionChange.RiskMatrixResize.class),
+      @DiscriminatorMapping(
+          value = "RiskValueListResize",
+          schema = RiskDefinitionChange.RiskValueListResize.class),
+      @DiscriminatorMapping(
+          value = "TranslationDiff",
+          schema = RiskDefinitionChange.TranslationDiff.class)
+    },
+    oneOf = {
+      RiskDefinitionChange.CategoryListAdd.class,
+      RiskDefinitionChange.CategoryListRemove.class,
+      RiskDefinitionChange.ColorDiff.class,
+      RiskDefinitionChange.ImpactLinks.class,
+      RiskDefinitionChange.ImpactListResize.class,
+      RiskDefinitionChange.ImplementationStateListResize.class,
+      RiskDefinitionChange.NewRiskDefinition.class,
+      RiskDefinitionChange.ProbabilityListResize.class,
+      RiskDefinitionChange.RiskMatrixAdd.class,
+      RiskDefinitionChange.RiskMatrixDiff.class,
+      RiskDefinitionChange.RiskMatrixRemove.class,
+      RiskDefinitionChange.RiskMatrixResize.class,
+      RiskDefinitionChange.RiskValueListResize.class,
+      RiskDefinitionChange.TranslationDiff.class
+    })
 public sealed interface RiskDefinitionChange
     permits RiskDefinitionChange.CategoryListAdd,
         RiskDefinitionChange.CategoryListRemove,
@@ -55,6 +117,7 @@ public sealed interface RiskDefinitionChange
 
   @Size(max = Constraints.DEFAULT_STRING_MAX_LENGTH)
   @JsonGetter
+  @NotNull
   default String getChangeType() {
     return getClass().getSimpleName();
   }

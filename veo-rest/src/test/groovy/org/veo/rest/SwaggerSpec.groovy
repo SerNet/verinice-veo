@@ -2797,16 +2797,34 @@ class SwaggerSpec extends VeoSpringSpec {
         with(getSchema('RiskDefinitionChange')) {
             it.properties.keySet() ==~ ['changeType']
             it.properties.changeType == [type: 'string', maxLength: 255, minLength: 0]
+            it.required ==~ ['changeType']
+            it.discriminator == [
+                propertyName: 'changeType',
+                mapping: [
+                    CategoryListAdd: '#/components/schemas/CategoryListAdd',
+                    CategoryListRemove: '#/components/schemas/CategoryListRemove',
+                    ColorDiff: '#/components/schemas/ColorDiff',
+                    ImpactLinks: '#/components/schemas/ImpactLinks',
+                    ImpactListResize: '#/components/schemas/ImpactListResize',
+                    ImplementationStateListResize: '#/components/schemas/ImplementationStateListResize',
+                    NewRiskDefinition: '#/components/schemas/NewRiskDefinition',
+                    ProbabilityListResize: '#/components/schemas/ProbabilityListResize',
+                    RiskMatrixAdd: '#/components/schemas/RiskMatrixAdd',
+                    RiskMatrixDiff: '#/components/schemas/RiskMatrixDiff',
+                    RiskMatrixRemove: '#/components/schemas/RiskMatrixRemove',
+                    RiskMatrixResize: '#/components/schemas/RiskMatrixResize',
+                    RiskValueListResize: '#/components/schemas/RiskValueListResize',
+                    TranslationDiff: '#/components/schemas/TranslationDiff'
+                ]
+            ]
         }
     }
 
     def "ImpactLinks is well-documented"() {
         expect:
         with(getSchema('ImpactLinks')) {
-            it.keySet() ==~ ['allOf']
-            it.allOf == [
-                [$ref: '#/components/schemas/RiskDefinitionChange']
-            ]
+            it.properties.keySet() ==~ ['changeType']
+            it.properties.changeType == [type: 'string', maxLength: 255, minLength: 0]
         }
     }
 
