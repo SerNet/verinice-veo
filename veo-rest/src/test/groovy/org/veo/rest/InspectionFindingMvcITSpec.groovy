@@ -222,6 +222,13 @@ class InspectionFindingMvcITSpec extends VeoMvcSpec {
             it.taskSummary.get(EN) == 'fix real quick'
             it.responsible.name == 'my person'
         }
+
+        and: "the process can be updated again"
+        get("/domains/$domainId/processes/$processId").with{
+            def body = parseJson(it)
+            body.name = "new name"
+            put(body._self, body, ['If-Match': getETag(it)])
+        }
     }
 
     private String createProcess() {

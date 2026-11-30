@@ -122,6 +122,15 @@ abstract class AbstractElementRepository<T extends Element, S extends ElementDat
   }
 
   @Override
+  public T getByIdWithLinkTargets(UUID id, UserAccessRights user) {
+    return dataRepository
+        .findByIdWithLinkTargets(
+            id, user.getClientId(), user.isUnitAccessRestricted(), user.getReadableUnitIds())
+        .map(e -> (T) e)
+        .orElseThrow(() -> new NotFoundException(id, elementType));
+  }
+
+  @Override
   public Set<T> findByIds(Set<UUID> ids, UserAccessRights user) {
     return dataRepository
         .findByIds(

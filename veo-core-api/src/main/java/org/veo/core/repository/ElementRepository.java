@@ -37,6 +37,8 @@ public interface ElementRepository<T extends Element>
 
   Optional<T> findById(UUID elementId, UserAccessRights userRights);
 
+  T getByIdWithLinkTargets(UUID id, UserAccessRights user);
+
   Set<T> findByIds(Set<UUID> ids, UserAccessRights userRights);
 
   T getById(UUID id, UserAccessRights user);

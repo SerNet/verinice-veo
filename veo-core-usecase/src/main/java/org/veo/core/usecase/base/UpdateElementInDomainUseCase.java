@@ -49,7 +49,7 @@ public abstract class UpdateElementInDomainUseCase<T extends Element>
 
   @Override
   public OutputData<T> execute(InputData<T> input, UserAccessRights userAccessRights) {
-    var storedElement = repo.getById(input.id, userAccessRights);
+    var storedElement = repo.getByIdWithLinkTargets(input.id, userAccessRights);
     var idRefResolver = refResolverFactory.db(storedElement.getOwningClient().get());
     var domain = idRefResolver.resolve(input.domainId, Domain.class);
     var inputElement = input.element;

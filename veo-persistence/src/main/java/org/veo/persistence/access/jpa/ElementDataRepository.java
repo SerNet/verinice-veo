@@ -137,4 +137,13 @@ public interface ElementDataRepository<T extends ElementData>
           + "where e.id = ?1 and e.owner.client.id = ?2 and  (?3 = false or e.owner.id in ?4)")
   Optional<T> findByIdWithParents(
       UUID elementId, UUID clientId, boolean unitAccessRestricted, Set<UUID> readableUnitIds);
+
+  @Transactional(readOnly = true)
+  @Query(
+      "select e from #{#entityName} as e "
+          + "left join fetch e.links "
+          + "left join fetch e.links.target "
+          + "where e.id = ?1 and e.owner.client.id = ?2 and  (?3 = false or e.owner.id in ?4)")
+  Optional<T> findByIdWithLinkTargets(
+      UUID elementId, UUID clientId, boolean unitAccessRestricted, Set<UUID> readableUnitIds);
 }
