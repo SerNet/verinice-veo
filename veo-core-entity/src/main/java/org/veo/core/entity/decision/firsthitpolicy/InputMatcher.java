@@ -39,8 +39,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
       @DiscriminatorMapping(value = "equals", schema = EqualsMatcher.class),
       @DiscriminatorMapping(value = "greaterThan", schema = GreaterThanMatcher.class),
       @DiscriminatorMapping(value = "isNull", schema = IsNullMatcher.class)
-    },
-    oneOf = {EqualsMatcher.class, GreaterThanMatcher.class, IsNullMatcher.class})
+    })
 public interface InputMatcher {
   boolean matches(Object value);
 

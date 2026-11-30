@@ -51,6 +51,8 @@ class SwaggerSpec extends VeoSpringSpec {
     @Shared
     Map parsedApiDocs
 
+    final static schemaPrefix = '#/components/schemas/'
+
     def setupSpec() {
         parsedApiDocs = new JsonSlurper().parseText(apiDocsString)
     }
@@ -1393,13 +1395,7 @@ class SwaggerSpec extends VeoSpringSpec {
             it.properties.elements == [type: 'array', items: [$ref: '#/components/schemas/AbstractElementDto'], uniqueItems: true]
             it.properties.risks == [
                 type: 'array',
-                items: [
-                    oneOf: [
-                        [$ref: '#/components/schemas/AssetRiskDto'],
-                        [$ref: '#/components/schemas/ProcessRiskDto'],
-                        [$ref: '#/components/schemas/ScopeRiskDto']
-                    ]
-                ],
+                items: [$ref: '#/components/schemas/AbstractRiskDto'],
                 uniqueItems: true]
         }
     }
@@ -1911,11 +1907,6 @@ class SwaggerSpec extends VeoSpringSpec {
                     greaterThan: '#/components/schemas/GreaterThanMatcher',
                     isNull: '#/components/schemas/IsNullMatcher'
                 ]
-            ]
-            it.oneOf == [
-                [$ref: '#/components/schemas/EqualsMatcher'],
-                [$ref: '#/components/schemas/GreaterThanMatcher'],
-                [$ref: '#/components/schemas/IsNullMatcher']
             ]
         }
     }
@@ -2650,7 +2641,7 @@ class SwaggerSpec extends VeoSpringSpec {
 
         where:
         entry << parsedApiDocs.components.schemas.entrySet().findAll {
-            it.value.containsKey('discriminator') || it.value.containsKey("oneOf")
+            it.value.containsKey('oneOf')
         }
     }
 
@@ -2841,6 +2832,39 @@ class SwaggerSpec extends VeoSpringSpec {
                     ]
                 ]
             ]
+        }
+    }
+
+    def "discriminator mapping targets of #entry.key extend it via allOf"() {
+        expect:
+        def discriminatorMappings = entry.value.discriminator.mapping.values().toUnique()
+        !discriminatorMappings.isEmpty()
+        verifyEach(discriminatorMappings) { String ref ->
+            def subtype = getSchema(ref.substring(schemaPrefix.length()))
+            (subtype.allOf ?: [])*.$ref.contains(schemaPrefix + entry.key)
+        }
+
+        where:
+        entry << parsedApiDocs.components.schemas.entrySet().findAll {
+            it.value.containsKey('discriminator') && !it.value.containsKey('oneOf')
+        }
+    }
+
+    def "#superType and #subType do not form a reference cycle"() {
+        given:
+        def superTypeSchema = getSchema(superType)
+        def subTypeReferences = (superTypeSchema.anyOf ?: [] + superTypeSchema.oneOf ?: [])*.$ref
+
+        expect:
+        !subTypeReferences.contains(schemaPrefix + subType)
+
+        where:
+        [subType, superType] << parsedApiDocs.components.schemas.collectMany { name, schema ->
+            (schema.allOf ?: [])*.$ref.findAll {
+                it != null
+            } collect {
+                [name, it - schemaPrefix]
+            }
         }
     }
 

@@ -128,6 +128,10 @@ springdoc:
     version: OPENAPI_3_1
   default-produces-media-type: application/json
   default-consumes-media-type: application/json
+  model-converters:
+    polymorphic-converter:
+      # https://github.com/springdoc/springdoc-openapi/issues/3456
+      enabled: false
   swagger-ui:
     disable-swagger-default-url: true
 

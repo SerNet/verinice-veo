@@ -101,31 +101,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
       @DiscriminatorMapping(value = "remove", schema = RemoveExpression.class),
       @DiscriminatorMapping(value = "riskDefinitionId", schema = RiskDefinitionIdExpression.class),
       @DiscriminatorMapping(value = "ternary", schema = TernaryExpression.class)
-    },
-    oneOf = {
-      AndExpression.class,
-      AttributeExpression.class,
-      CurrentElementExpression.class,
-      ConstantExpression.class,
-      ContainsExpression.class,
-      ControlImplementationsExpression.class,
-      CustomAspectAttributeSizeExpression.class,
-      CustomAspectAttributeValueExpression.class,
-      EqualsExpression.class,
-      DecisionResultValueExpression.class,
-      ImplementedRequirementsExpression.class,
-      IsEmptyExpression.class,
-      LinksExpression.class,
-      LinkTargetsExpression.class,
-      ListOfExpression.class,
-      MapExpression.class,
-      MaxRiskExpression.class,
-      MinExpression.class,
-      PartCountExpression.class,
-      PotentialImpactsCompleteExpression.class,
-      RemoveExpression.class,
-      RiskDefinitionIdExpression.class,
-      TernaryExpression.class
     })
 public interface VeoExpression {
   Object getValue(Element element, Domain domain);

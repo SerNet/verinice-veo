@@ -53,10 +53,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
           value = RequirementImplementation.SINGULAR_TERM + "-revision",
           schema = RequirementImplementationTaskDto.class),
       @DiscriminatorMapping(value = "inspection-finding", schema = InspectionFindingTaskDto.class),
-    },
-    oneOf = {
-      RequirementImplementationTaskDto.class,
-      InspectionFindingTaskDto.class,
     })
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
