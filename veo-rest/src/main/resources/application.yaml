@@ -134,6 +134,10 @@ springdoc:
       enabled: false
   swagger-ui:
     disable-swagger-default-url: true
+    filter: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+    doc-expansion: none
 
 json:
   schemaProvider: entityType
